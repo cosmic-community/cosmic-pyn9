@@ -12,6 +12,58 @@ function hasStatus(error: unknown): error is { status: number } {
   return typeof error === 'object' && error !== null && 'status' in error;
 }
 
+// Changed: Added helper to safely extract string values from Cosmic metafields
+// Select-dropdown metafields return objects like {key: "val", value: "Val"} instead of plain strings
+export function getMetafieldValue(field: unknown): string {
+  if (field === null || field === undefined) {
+    return '';
+  }
+  if (typeof field === 'string') {
+    return field;
+  }
+  if (typeof field === 'number' || typeof field === 'boolean') {
+    return String(field);
+  }
+  if (typeof field === 'object' && field !== null && 'value' in field) {
+    const obj = field as { value: unknown };
+    if (typeof obj.value === 'string') {
+      return obj.value;
+    }
+    if (typeof obj.value === 'number' || typeof obj.value === 'boolean') {
+      return String(obj.value);
+    }
+  }
+  if (typeof field === 'object' && field !== null && 'key' in field) {
+    const obj = field as { key: unknown };
+    if (typeof obj.key === 'string') {
+      return obj.key;
+    }
+  }
+  return '';
+}
+
+// Changed: Added helper to safely extract number values from Cosmic metafields
+export function getMetafieldNumberValue(field: unknown, fallback: number = 0): number {
+  if (typeof field === 'number') {
+    return field;
+  }
+  if (typeof field === 'string') {
+    const parsed = Number(field);
+    return isNaN(parsed) ? fallback : parsed;
+  }
+  if (typeof field === 'object' && field !== null && 'value' in field) {
+    const obj = field as { value: unknown };
+    if (typeof obj.value === 'number') {
+      return obj.value;
+    }
+    if (typeof obj.value === 'string') {
+      const parsed = Number(obj.value);
+      return isNaN(parsed) ? fallback : parsed;
+    }
+  }
+  return fallback;
+}
+
 export async function getFeatures(): Promise<Feature[]> {
   try {
     const response = await cosmic.objects

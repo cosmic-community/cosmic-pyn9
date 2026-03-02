@@ -1,18 +1,23 @@
 import Link from 'next/link';
 import type { BlogPost } from '@/types';
+import { getMetafieldValue } from '@/lib/cosmic'; // Changed: Import safe value extractor
 
 export default function BlogPostCard({ post }: { post: BlogPost }) {
   const featuredImage = post.metadata?.featured_image;
   const author = post.metadata?.author;
-  const publishedDate = post.metadata?.published_date || post.created_at;
+  // Changed: Use getMetafieldValue to safely handle published_date in case it's an object
+  const publishedDate = getMetafieldValue(post.metadata?.published_date) || post.created_at;
 
   const formattedDate = publishedDate
     ? new Date(publishedDate).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
       })
     : '';
+
+  // Changed: Safely extract content string
+  const contentRaw = getMetafieldValue(post.metadata?.content);
 
   return (
     <Link href={`/blog/${post.slug}`} className="group">
@@ -39,7 +44,7 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
             {author && (
               <>
                 <span>·</span>
-                <span>{author.title}</span>
+                <span>{typeof author === 'object' && author !== null && 'title' in author ? (author as { title: string }).title : getMetafieldValue(author)}</span>
               </>
             )}
           </div>
@@ -48,9 +53,9 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
             {post.title}
           </h3>
 
-          {post.metadata?.content && (
+          {contentRaw && (
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-gray-600">
-              {post.metadata.content.replace(/<[^>]*>/g, '').substring(0, 150)}...
+              {contentRaw.replace(/<[^>]*>/g, '').substring(0, 150)}...
             </p>
           )}
 

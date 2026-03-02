@@ -1,4 +1,5 @@
 import type { Feature } from '@/types';
+import { getMetafieldValue } from '@/lib/cosmic'; // Changed: Import safe value extractor
 
 const iconMap: Record<string, string> = {
   '🚀': '🚀',
@@ -31,7 +32,9 @@ export default function FeaturesSection({ features }: { features: Feature[] }) {
 
         <div className="mx-auto mt-16 grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => {
-            const icon = feature.metadata?.icon || '✨';
+            // Changed: Use getMetafieldValue to safely extract string from potential {key, value} object
+            const icon = getMetafieldValue(feature.metadata?.icon) || '✨';
+            const description = getMetafieldValue(feature.metadata?.description) || 'Discover this powerful feature.';
             return (
               <div
                 key={feature.id}
@@ -42,7 +45,7 @@ export default function FeaturesSection({ features }: { features: Feature[] }) {
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900">{feature.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                  {feature.metadata?.description || 'Discover this powerful feature.'}
+                  {description}
                 </p>
               </div>
             );

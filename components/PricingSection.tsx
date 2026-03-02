@@ -1,4 +1,5 @@
 import type { PricingTier } from '@/types';
+import { getMetafieldValue } from '@/lib/cosmic'; // Changed: Import safe value extractor
 
 export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
   if (!tiers || tiers.length === 0) {
@@ -21,9 +22,14 @@ export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
         <div className="mx-auto mt-16 grid max-w-5xl gap-8 lg:grid-cols-3">
           {tiers.map((tier) => {
             const isHighlighted = tier.metadata?.highlighted;
-            const planFeatures = tier.metadata?.plan_features
-              ? tier.metadata.plan_features.split('\n').filter((f) => f.trim())
+            // Changed: Use getMetafieldValue to safely extract strings from potential {key, value} objects
+            const planFeaturesRaw = getMetafieldValue(tier.metadata?.plan_features);
+            const planFeatures = planFeaturesRaw
+              ? planFeaturesRaw.split('\n').filter((f) => f.trim())
               : [];
+            const price = getMetafieldValue(tier.metadata?.price) || '$0';
+            const billingPeriod = getMetafieldValue(tier.metadata?.billing_period);
+            const ctaLabel = getMetafieldValue(tier.metadata?.cta_label) || 'Get Started';
 
             return (
               <div
@@ -44,11 +50,11 @@ export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
 
                 <div className="mt-4 flex items-baseline gap-1">
                   <span className="text-4xl font-extrabold tracking-tight text-gray-900">
-                    {tier.metadata?.price || '$0'}
+                    {price}
                   </span>
-                  {tier.metadata?.billing_period && (
+                  {billingPeriod && (
                     <span className="text-sm font-medium text-gray-500">
-                      /{tier.metadata.billing_period}
+                      /{billingPeriod}
                     </span>
                   )}
                 </div>
@@ -79,7 +85,7 @@ export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
                       : 'border border-gray-300 bg-white text-gray-900 hover:border-indigo-300 hover:bg-indigo-50'
                   }`}
                 >
-                  {tier.metadata?.cta_label || 'Get Started'}
+                  {ctaLabel}
                 </button>
               </div>
             );

@@ -1,4 +1,5 @@
 import type { TeamMember } from '@/types';
+import { getMetafieldValue } from '@/lib/cosmic'; // Changed: Import safe value extractor
 
 export default function TeamSection({ members }: { members: TeamMember[] }) {
   if (!members || members.length === 0) {
@@ -21,6 +22,10 @@ export default function TeamSection({ members }: { members: TeamMember[] }) {
         <div className="mx-auto mt-16 grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((member) => {
             const headshot = member.metadata?.headshot;
+            // Changed: Use getMetafieldValue to safely extract strings
+            const role = getMetafieldValue(member.metadata?.role) || 'Team Member';
+            const bio = getMetafieldValue(member.metadata?.bio);
+            const linkedinUrl = getMetafieldValue(member.metadata?.linkedin_url);
             return (
               <div
                 key={member.id}
@@ -44,16 +49,16 @@ export default function TeamSection({ members }: { members: TeamMember[] }) {
                 <div className="p-6">
                   <h3 className="text-lg font-semibold text-gray-900">{member.title}</h3>
                   <p className="mt-1 text-sm font-medium text-indigo-600">
-                    {member.metadata?.role || 'Team Member'}
+                    {role}
                   </p>
-                  {member.metadata?.bio && (
+                  {bio && (
                     <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-gray-600">
-                      {member.metadata.bio}
+                      {bio}
                     </p>
                   )}
-                  {member.metadata?.linkedin_url && (
+                  {linkedinUrl && (
                     <a
-                      href={member.metadata.linkedin_url}
+                      href={linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"

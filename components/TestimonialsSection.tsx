@@ -1,5 +1,6 @@
 import type { Testimonial } from '@/types';
 import StarRating from '@/components/StarRating';
+import { getMetafieldValue, getMetafieldNumberValue } from '@/lib/cosmic'; // Changed: Import safe value extractors
 
 export default function TestimonialsSection({ testimonials }: { testimonials: Testimonial[] }) {
   if (!testimonials || testimonials.length === 0) {
@@ -22,7 +23,11 @@ export default function TestimonialsSection({ testimonials }: { testimonials: Te
         <div className="mx-auto mt-16 grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((testimonial) => {
             const avatar = testimonial.metadata?.avatar;
-            const rating = testimonial.metadata?.rating ?? 5;
+            // Changed: Use safe extractors for all metafield values
+            const rating = getMetafieldNumberValue(testimonial.metadata?.rating, 5);
+            const quote = getMetafieldValue(testimonial.metadata?.quote) || 'Great product!';
+            const customerName = getMetafieldValue(testimonial.metadata?.customer_name) || 'Happy Customer';
+            const company = getMetafieldValue(testimonial.metadata?.company);
 
             return (
               <div
@@ -32,29 +37,29 @@ export default function TestimonialsSection({ testimonials }: { testimonials: Te
                 <StarRating rating={rating} />
 
                 <blockquote className="mt-4 text-sm leading-relaxed text-gray-600">
-                  &ldquo;{testimonial.metadata?.quote || 'Great product!'}&rdquo;
+                  &ldquo;{quote}&rdquo;
                 </blockquote>
 
                 <div className="mt-6 flex items-center gap-3">
                   {avatar?.imgix_url ? (
                     <img
                       src={`${avatar.imgix_url}?w=96&h=96&fit=crop&auto=format,compress`}
-                      alt={testimonial.metadata?.customer_name || 'Customer'}
+                      alt={customerName}
                       width={40}
                       height={40}
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   ) : (
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-600">
-                      {(testimonial.metadata?.customer_name || 'C').charAt(0).toUpperCase()}
+                      {customerName.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div>
                     <p className="text-sm font-semibold text-gray-900">
-                      {testimonial.metadata?.customer_name || 'Happy Customer'}
+                      {customerName}
                     </p>
-                    {testimonial.metadata?.company && (
-                      <p className="text-xs text-gray-500">{testimonial.metadata.company}</p>
+                    {company && (
+                      <p className="text-xs text-gray-500">{company}</p>
                     )}
                   </div>
                 </div>
